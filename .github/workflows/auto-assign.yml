@@ -1,0 +1,21 @@
+name: Assign new issues for triage
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  triage:
+    if: github.repository == 'PatchArcade/patch-arcade' && !github.event.issue.assignees[0]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Route unassigned issues to the maintainer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER"
+          count=$(gh api "$endpoint" --jq '.assignees | length')
+          if [ "$count" = 0 ]; then
+            gh api --method POST "$endpoint/assignees" -f 'assignees[]=im-anishraj' --silent
+          fi

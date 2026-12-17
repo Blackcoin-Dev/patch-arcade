@@ -2,6 +2,8 @@
 
 Pick an original example with a single clear cause. Imagine someone reading it on a phone between classes.
 
+New issues go to the maintainer for triage. If you see only the maintainer assigned, you can still volunteer. Leave a comment describing your idea and check for anyone already working on it.
+
 1. Fork the repository. Append one object to the end of [puzzles.json](puzzles.json). Keep the existing order so shared challenge numbers keep working.
 2. Replace the sample below with your own example. Use a unique filename ending in `.py`, `.js` or `.sql`. Target Python 3, modern JavaScript or SQLite.
 3. Count lines from **1**, including blank lines. Use 3–9 lines with at most 56 characters per line. Use spaces for indentation. The patch replaces exactly one line.
