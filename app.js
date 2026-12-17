@@ -217,7 +217,11 @@ function init(data) {
 }
 
 if (typeof bundledPuzzles !== "undefined") init(bundledPuzzles);
-else fetch("puzzles.json").then(res => res.json()).then(init).catch(() => {
+// Revalidate the puzzle list so newly published challenge links work in returning browsers.
+else fetch("puzzles.json", { cache: "no-cache" }).then(res => {
+  if (!res.ok) throw new Error("Puzzle list unavailable");
+  return res.json();
+}).then(init).catch(() => {
   el("title").textContent = "Couldn’t load the puzzles";
   el("goal").textContent = "Refresh to retry, or download the offline edition from GitHub Releases.";
   el("practice").hidden = true;
