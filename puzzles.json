@@ -1,0 +1,452 @@
+[
+  {
+    "file": "checkout.py",
+    "title": "The missing discount",
+    "goal": "Orders of $50 or more get 20% off. A $50 order still costs $50.",
+    "code": [
+      "def checkout(total):",
+      "    price = total",
+      "    if total > 50:",
+      "        price = total * 0.8",
+      "    return round(price, 2)",
+      "",
+      "print(checkout(50))"
+    ],
+    "line": 3,
+    "fix": "    if total >= 50:",
+    "why": "A strict comparison leaves out the boundary. Include 50 and the price drops to $40."
+  },
+  {
+    "file": "leaderboard.js",
+    "title": "The wrong champion",
+    "goal": "The leaderboard should show the highest score first. Instead, 9 beats 80.",
+    "code": [
+      "const scores = [9, 80, 12];",
+      "const ranked = [...scores];",
+      "ranked.sort();",
+      "ranked.reverse();",
+      "console.log(ranked[0]);"
+    ],
+    "line": 3,
+    "fix": "ranked.sort((a, b) => a - b);",
+    "why": "The default sort compares strings, so '9' follows '80'. Sort numerically before reversing."
+  },
+  {
+    "file": "inbox.sql",
+    "title": "Lost in the inbox",
+    "goal": "Show each unread message. The read_at column contains NULL until a message is opened.",
+    "code": [
+      "SELECT id, subject",
+      "FROM messages",
+      "WHERE read_at = NULL",
+      "ORDER BY id DESC;"
+    ],
+    "line": 3,
+    "fix": "WHERE read_at IS NULL",
+    "why": "Equality with NULL yields unknown. WHERE keeps only true results, so use IS NULL to test for a missing value."
+  },
+  {
+    "file": "badges.py",
+    "title": "A shared shelf",
+    "goal": "Each player needs a separate list of badges. Giving Ada a star gives Lin one too.",
+    "code": [
+      "players = ['Ada', 'Lin']",
+      "badges = dict.fromkeys(players, [])",
+      "badges['Ada'].append('star')",
+      "print(badges['Lin'])"
+    ],
+    "line": 2,
+    "fix": "badges = {p: [] for p in players}",
+    "why": "fromkeys reuses a single list for every key. A comprehension creates a fresh list for each player."
+  },
+  {
+    "file": "volume.js",
+    "title": "Can’t mute this",
+    "goal": "The slider accepts 0 through 10. Setting it to zero brings the volume back to 5.",
+    "code": [
+      "function volume(level) {",
+      "  const value = level || 5;",
+      "  return Math.min(value, 10);",
+      "}",
+      "console.log(volume(0));"
+    ],
+    "line": 2,
+    "fix": "  const value = level ?? 5;",
+    "why": "Zero is falsy. The nullish coalescing operator keeps zero and uses the fallback only for null or undefined."
+  },
+  {
+    "file": "votes.sql",
+    "title": "An empty ballot",
+    "goal": "Count votes per entry, including entries with zero votes. Each vote has a non-null id. Empty entries show 1.",
+    "code": [
+      "SELECT e.id,",
+      "       COUNT(*) AS votes",
+      "FROM entries e",
+      "LEFT JOIN votes v ON v.entry = e.id",
+      "GROUP BY e.id;"
+    ],
+    "line": 2,
+    "fix": "       COUNT(v.id) AS votes",
+    "why": "A left join keeps one row even for an unmatched entry. Counting the vote ID skips that row’s NULL."
+  },
+  {
+    "file": "countdown.py",
+    "title": "A late start",
+    "goal": "The launch clock should print 3, 2, 1, then GO. It skips 1.",
+    "code": [
+      "def launch(n):",
+      "    for t in range(n, 1, -1):",
+      "        print(t)",
+      "    print('GO')",
+      "",
+      "launch(3)"
+    ],
+    "line": 2,
+    "fix": "    for t in range(n, 0, -1):",
+    "why": "The stop value in range is exclusive, even when counting down. Stop at zero to include one."
+  },
+  {
+    "file": "guest.js",
+    "title": "The first guest",
+    "goal": "Ada is on the guest list, but the check returns false for her.",
+    "code": [
+      "const guests = ['Ada', 'Kai'];",
+      "function admitted(name) {",
+      "  const pos = guests.indexOf(name);",
+      "  return pos > 0;",
+      "}",
+      "console.log(admitted('Ada'));"
+    ],
+    "line": 4,
+    "fix": "  return pos >= 0;",
+    "why": "The first index is zero. Only −1 means the lookup failed."
+  },
+  {
+    "file": "roster.sql",
+    "title": "The ghost team",
+    "goal": "List teams with at least three members. The database rejects this query because it filters an aggregate too early.",
+    "code": [
+      "SELECT team, COUNT(*) AS size",
+      "FROM members",
+      "GROUP BY team",
+      "WHERE COUNT(*) >= 3;"
+    ],
+    "line": 4,
+    "fix": "HAVING COUNT(*) >= 3;",
+    "why": "WHERE filters individual rows before grouping. HAVING filters completed groups by their counts."
+  },
+  {
+    "file": "cart.py",
+    "title": "A price from the past",
+    "goal": "The backup should keep the original price of 10 after a sale changes the cart.",
+    "code": [
+      "cart = {'tea': 10}",
+      "backup = cart",
+      "cart['tea'] = 8",
+      "print(backup['tea'])"
+    ],
+    "line": 2,
+    "fix": "backup = cart.copy()",
+    "why": "Both names point to one dictionary. A shallow copy is enough here because the values are immutable numbers."
+  },
+  {
+    "file": "dice.js",
+    "title": "The seventh side",
+    "goal": "Roll a fair six-sided die with results from 1 through 6. This code can return 7.",
+    "code": [
+      "function roll() {",
+      "  const x = Math.random() * 6;",
+      "  const face = Math.round(x);",
+      "  return face + 1;",
+      "}",
+      "console.log(roll());"
+    ],
+    "line": 3,
+    "fix": "  const face = Math.floor(x);",
+    "why": "Rounding can produce six before adding one. Flooring divides [0, 6) into six equal intervals labeled 0 to 5."
+  },
+  {
+    "file": "arrival.sql",
+    "title": "Last train first",
+    "goal": "Find the earliest scheduled train. Every departure time is known, but the last train appears first.",
+    "code": [
+      "SELECT train, departure",
+      "FROM timetable",
+      "ORDER BY departure DESC",
+      "LIMIT 1;"
+    ],
+    "line": 3,
+    "fix": "ORDER BY departure ASC",
+    "why": "Descending order puts the latest timestamp first. Ascending order puts the earliest one at the top."
+  },
+  {
+    "file": "queue.py",
+    "title": "The one left behind",
+    "goal": "Serve everyone in arrival order. This loop skips the second person.",
+    "code": [
+      "queue = ['Ari', 'Bo', 'Cal']",
+      "for name in queue:",
+      "    print(name)",
+      "    queue.remove(name)"
+    ],
+    "line": 2,
+    "fix": "for name in queue.copy():",
+    "why": "Removing a name shifts the next name into an index the iterator has already visited. Iterate over a snapshot."
+  },
+  {
+    "file": "receipt.js",
+    "title": "The growing bill",
+    "goal": "A bill with string prices '4' and '5' should total 9. It prints 045.",
+    "code": [
+      "const prices = ['4', '5'];",
+      "let total = 0;",
+      "for (const price of prices) {",
+      "  total += price;",
+      "}",
+      "console.log(total);"
+    ],
+    "line": 4,
+    "fix": "  total += Number(price);",
+    "why": "Adding a string triggers concatenation. Convert each price before adding it to the numeric total."
+  },
+  {
+    "file": "city.sql",
+    "title": "Double vision",
+    "goal": "Return each city once, even when several venues share a city.",
+    "code": [
+      "SELECT city",
+      "FROM venues",
+      "WHERE city IS NOT NULL",
+      "ORDER BY city;"
+    ],
+    "line": 1,
+    "fix": "SELECT DISTINCT city",
+    "why": "DISTINCT removes duplicate result rows. With only city selected, that means one row per city."
+  },
+  {
+    "file": "notes.py",
+    "title": "The second notebook",
+    "goal": "Each call without a notebook should start a new one. The second call remembers 'milk'.",
+    "code": [
+      "def note(item, book=[]):",
+      "    if book is None:",
+      "        book = []",
+      "    book.append(item)",
+      "    return book",
+      "",
+      "note('milk')",
+      "print(note('tea'))"
+    ],
+    "line": 1,
+    "fix": "def note(item, book=None):",
+    "why": "Default arguments are evaluated when the function is defined. A None default activates the existing fresh-list branch."
+  },
+  {
+    "file": "tickets.js",
+    "title": "A free upgrade",
+    "goal": "An ordinary ticket should cost 12. Calling price(false) charges the VIP price.",
+    "code": [
+      "function price(vip) {",
+      "  if (vip = true) {",
+      "    return 30;",
+      "  }",
+      "  return 12;",
+      "}",
+      "console.log(price(false));"
+    ],
+    "line": 2,
+    "fix": "  if (vip) {",
+    "why": "The assignment sets vip to true every time. The parameter is already a boolean, so test it directly."
+  },
+  {
+    "file": "starts.sql",
+    "title": "A wandering prefix",
+    "goal": "Find handles that start with dev. The list also includes webdev.",
+    "code": [
+      "SELECT handle",
+      "FROM players",
+      "WHERE handle LIKE '%dev%'",
+      "ORDER BY handle;"
+    ],
+    "line": 3,
+    "fix": "WHERE handle LIKE 'dev%'",
+    "why": "The leading wildcard allows characters before dev. Keep just the trailing wildcard to match prefixes."
+  },
+  {
+    "file": "winner.py",
+    "title": "Below zero",
+    "goal": "Find the best score in a nonempty list. When every score is negative, the winner gets a phantom zero.",
+    "code": [
+      "def best(scores):",
+      "    high = 0",
+      "    for score in scores:",
+      "        high = max(high, score)",
+      "    return high",
+      "",
+      "print(best([-8, -3]))"
+    ],
+    "line": 2,
+    "fix": "    high = scores[0]",
+    "why": "Zero can beat every real score. Starting from the first entry ensures the result belongs to the list."
+  },
+  {
+    "file": "matrix.js",
+    "title": "Ink bleed",
+    "goal": "Painting the first cell should leave the second row untouched. Its first cell turns blue too.",
+    "code": [
+      "const row = ['white', 'white'];",
+      "const grid = Array(2).fill(row);",
+      "grid[0][0] = 'blue';",
+      "console.log(grid[1][0]);"
+    ],
+    "line": 2,
+    "fix": "const grid = [row.slice(), row.slice()];",
+    "why": "fill puts the same row reference in both slots. Two separate copies keep the cells independent."
+  },
+  {
+    "file": "signups.sql",
+    "title": "The missing half",
+    "goal": "In SQLite, show the fraction of visits that led to a signup. With 2 out of 5, this returns 0.",
+    "code": [
+      "SELECT",
+      "  SUM(signed_up) / COUNT(*) AS rate",
+      "FROM visits",
+      "WHERE signed_up IN (0, 1);"
+    ],
+    "line": 2,
+    "fix": "  1.0 * SUM(signed_up) / COUNT(*) AS rate",
+    "why": "SQLite divides two integers as integers here. Multiplying by a real number before dividing preserves the fraction."
+  },
+  {
+    "file": "initials.py",
+    "title": "Vanishing initials",
+    "goal": "Build initials from the first letter of each word. The result only has the last letter.",
+    "code": [
+      "words = ['Patch', 'Arcade']",
+      "initials = ''",
+      "for word in words:",
+      "    initials = word[0]",
+      "print(initials)"
+    ],
+    "line": 4,
+    "fix": "    initials += word[0]",
+    "why": "Assignment replaces the previous letter every time. Append each initial to the string you already built."
+  },
+  {
+    "file": "greeting.js",
+    "title": "A literal welcome",
+    "goal": "Welcome Ada by name. The page displays the placeholder characters instead.",
+    "code": [
+      "const name = 'Ada';",
+      "function greet(user) {",
+      "  return 'Hello, ${user}!';",
+      "}",
+      "console.log(greet(name));"
+    ],
+    "line": 3,
+    "fix": "  return `Hello, ${user}!`;",
+    "why": "Single quotes make a literal string. Template literals use backticks to evaluate the expression inside the braces."
+  },
+  {
+    "file": "sales.sql",
+    "title": "The duplicate sale",
+    "goal": "Add all sales, including two different orders that have the same amount. The total comes up short.",
+    "code": [
+      "SELECT",
+      "  SUM(DISTINCT amount) AS revenue",
+      "FROM orders",
+      "WHERE paid = 1;"
+    ],
+    "line": 2,
+    "fix": "  SUM(amount) AS revenue",
+    "why": "DISTINCT inside SUM drops repeated amounts, even when they come from different orders. Add every paid row."
+  },
+  {
+    "file": "even.py",
+    "title": "Odd behavior",
+    "goal": "Collect the even numbers. The output contains only odd numbers.",
+    "code": [
+      "evens = []",
+      "for n in range(6):",
+      "    if n % 2:",
+      "        evens.append(n)",
+      "print(evens)"
+    ],
+    "line": 3,
+    "fix": "    if n % 2 == 0:",
+    "why": "An even number leaves a zero remainder. Zero is falsy, so test explicitly for equality."
+  },
+  {
+    "file": "mail.js",
+    "title": "The empty outbox",
+    "goal": "Return a new list containing each name in uppercase. The list contains undefined values.",
+    "code": [
+      "const names = ['ada', 'lin'];",
+      "const labels = names.map(name => {",
+      "  name.toUpperCase();",
+      "});",
+      "console.log(labels);"
+    ],
+    "line": 3,
+    "fix": "  return name.toUpperCase();",
+    "why": "A block-bodied arrow function needs an explicit return. map stores the return value of each call."
+  },
+  {
+    "file": "audience.sql",
+    "title": "The private screening",
+    "goal": "Show public films in English or Hindi. Private Hindi films are slipping through.",
+    "code": [
+      "SELECT title",
+      "FROM films",
+      "WHERE public = 1",
+      "  AND lang = 'en' OR lang = 'hi';"
+    ],
+    "line": 4,
+    "fix": "  AND lang IN ('en', 'hi');",
+    "why": "AND binds more tightly than OR. Group the language choices with IN so the public filter applies to both."
+  },
+  {
+    "file": "survey.py",
+    "title": "An invisible answer",
+    "goal": "Keep every score except missing values. Valid zero scores disappear.",
+    "code": [
+      "scores = [0, None, 4]",
+      "valid = []",
+      "for score in scores:",
+      "    if score:",
+      "        valid.append(score)",
+      "print(valid)"
+    ],
+    "line": 4,
+    "fix": "    if score is not None:",
+    "why": "Both zero and None fail a truth test. Check for the missing-value sentinel directly."
+  },
+  {
+    "file": "ending.js",
+    "title": "The missing finale",
+    "goal": "Take the final two letters of ARCADE. The result has only one letter.",
+    "code": [
+      "const word = 'ARCADE';",
+      "const start = word.length - 2;",
+      "const end = word.length - 1;",
+      "console.log(word.slice(start, end));"
+    ],
+    "line": 3,
+    "fix": "const end = word.length;",
+    "why": "slice excludes its end index. Use the length as the boundary right after the final character."
+  },
+  {
+    "file": "season.sql",
+    "title": "The midnight cutoff",
+    "goal": "Include every January 2026 event. Dates are stored as ISO text with time. January 31 events are missing.",
+    "code": [
+      "SELECT name",
+      "FROM events",
+      "WHERE starts >= '2026-01-01'",
+      "  AND starts <= '2026-01-31';"
+    ],
+    "line": 4,
+    "fix": "  AND starts < '2026-02-01';",
+    "why": "A timestamp on January 31 sorts after the bare date. An exclusive upper bound at February 1 covers the entire month."
+  }
+]

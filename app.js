@@ -1,0 +1,220 @@
+"use strict";
+
+const el = id => document.getElementById(id);
+const languages = { py: "Python", js: "JavaScript", sql: "SQL" };
+const pad = n => String(n).padStart(3, "0");
+const today = Arcade.dayNumber();
+const wins = new Set(read("wins").filter(Number.isInteger));
+const rules = el("rules");
+const cache = new Map();
+let puzzles, daily, index, puzzle, state, dailyMode, key;
+
+function read(id) {
+  try {
+    const data = JSON.parse(localStorage.getItem("pa1:" + id));
+    if (Array.isArray(data)) return data;
+  } catch { /* Storage may be blocked in private browsing. */ }
+  return [];
+}
+
+function persist(id, data) {
+  try {
+    localStorage.setItem("pa1:" + id, JSON.stringify(data));
+  } catch {
+    el("notice").textContent = "Storage is unavailable. Progress lasts until you close this page.";
+  }
+}
+
+// Only create text nodes and spans. A puzzle never becomes HTML or executable code.
+function highlight(target, source) {
+  const tokens = /('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\b(?:const|let|function|return|def|if|for|in|of|None|True|False|true|false|is|not|SELECT|FROM|WHERE|ORDER|BY|DESC|ASC|LEFT|JOIN|ON|GROUP|AS|AND|OR|LIKE|NULL|LIMIT|DISTINCT|IN|IS|HAVING)\b|\b\d+(?:\.\d+)?\b|[A-Za-z_]\w*(?=\())/g;
+  source.split(tokens).forEach((part, i) => {
+    if (i % 2 === 0) return target.append(part);
+    const span = document.createElement("span");
+    span.className = /^['"]/.test(part) ? "string" : /^\d/.test(part) ? "digit" :
+      /^(?:[a-zA-Z_]\w*)$/.test(part) && source.includes(part + "(") ? "fn" : "kw";
+    span.textContent = part;
+    target.append(span);
+  });
+}
+
+function openPuzzle(id, mode) {
+  index = id;
+  dailyMode = mode;
+  puzzle = puzzles[id];
+  key = (mode ? "day:" + today : "practice") + ":" + puzzle.file;
+  state = Arcade.round(cache.get(key) || read(key), puzzle);
+  const date = new Date().toLocaleDateString("en-GB", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC"
+  });
+  el("date").textContent = mode ? "DAILY PUZZLE  /  " + date.toUpperCase() : "PRACTICE MODE";
+  el("title").textContent = puzzle.title;
+  el("number").textContent = "#" + pad(id + 1);
+  el("goal").textContent = puzzle.goal;
+  el("file").textContent = puzzle.file;
+  el("lang").textContent = languages[puzzle.file.split(".").pop()];
+  el("fix").textContent = puzzle.fix.trim();
+  el("why").textContent = puzzle.why;
+  el("notice").textContent = "";
+  el("daily").hidden = mode;
+  el("practice").textContent = mode ? "Practice mode →" : "Shuffle ↻";
+  el("game").setAttribute("aria-busy", "false");
+  el("code").replaceChildren();
+  puzzle.code.forEach((source, i) => {
+    const n = i + 1;
+    const btn = document.createElement("button");
+    btn.className = source.trim() ? "line" : "line blank";
+    const num = document.createElement("span");
+    num.className = "num";
+    num.textContent = n;
+    const code = document.createElement("code");
+    highlight(code, source);
+    btn.append(num, code);
+    btn.onclick = () => choose(n);
+    el("code").append(btn);
+  });
+  render();
+}
+
+function choose(n) {
+  if (state.done || !puzzle.code[n - 1]?.trim() || state.guesses.includes(n)) return;
+  const hadFocus = el("code").contains(document.activeElement);
+  state = Arcade.round([...state.guesses, n], puzzle);
+  cache.set(key, state.guesses);
+  persist(key, state.guesses);
+  if (state.won && dailyMode) {
+    wins.add(today);
+    persist("wins", [...wins]);
+  }
+  render();
+  if (state.done) {
+    el("result").scrollIntoView({ block: "nearest" });
+    if (hadFocus) el("share").focus({ preventScroll: true });
+  } else if (hadFocus) {
+    el("code").querySelector(":enabled")?.focus({ preventScroll: true });
+  }
+}
+
+function render() {
+  const { guesses, won, done, lives } = state;
+  const streak = Arcade.streak(today, wins);
+  el("streak").textContent = streak + " day streak";
+  el("lives").setAttribute("aria-label", lives + " of 3 hearts left");
+  el("lives").replaceChildren();
+  for (let i = 0; i < 3; i++) {
+    const ns = "http://www.w3.org/2000/svg";
+    const heart = document.createElementNS(ns, "svg");
+    heart.setAttribute("viewBox", "0 0 22 20");
+    const shape = document.createElementNS(ns, "path");
+    shape.setAttribute("d", "M1 4h3V1h5v3h4V1h5v3h3v7h-3v3h-3v2h-2v3H9v-3H7v-2H4v-3H1Z");
+    shape.setAttribute("fill", i < lives ? "#ff607e" : "#e7e3f1");
+    shape.setAttribute("stroke", "#211e34");
+    shape.setAttribute("stroke-width", "1.7");
+    heart.append(shape);
+    el("lives").append(heart);
+  }
+  [...el("code").children].forEach((btn, i) => {
+    const n = i + 1;
+    const correct = done && n === puzzle.line;
+    const wrong = !correct && guesses.includes(n);
+    btn.disabled = done || wrong || !puzzle.code[i].trim();
+    btn.classList.toggle("bad", wrong);
+    btn.classList.toggle("good", correct);
+    btn.querySelector(".num").textContent = correct ? "✓" : wrong ? "×" : n;
+    btn.setAttribute("aria-label", "Line " + n + (correct ? ", bug found" : wrong ? ", incorrect" : "") + ". " + puzzle.code[i]);
+  });
+  const message = el("message");
+  message.className = won ? "win" : guesses.length ? "miss" : "";
+  message.textContent = done ? (won ? "Bug found! " : "Out of hearts. ") + "Here’s the fix for line " + puzzle.line + "." :
+    guesses.length ? "Line " + guesses.at(-1) + " is fine. " + lives + (lives === 1 ? " try left." : " tries left.") :
+    "Tap the buggy line or press its number.";
+  document.querySelector(".instruction").textContent = done ? "ROUND OVER" : "SELECT A LINE";
+  el("result").hidden = !done;
+}
+
+function switchTo(id, mode) {
+  const url = new URL(location.href);
+  url.search = mode ? "" : "?p=" + (id + 1);
+  if (location.protocol !== "file:") history.replaceState(null, "", url);
+  openPuzzle(id, mode);
+  window.scrollTo(0, 0);
+}
+
+function challengeLink() {
+  const base = location.protocol === "file:" ? "https://patcharcade.github.io/patch-arcade/" : location.href;
+  const url = new URL(base);
+  url.hash = "";
+  url.search = "?p=" + (index + 1);
+  return url.href;
+}
+
+async function copyResult() {
+  const result = Arcade.summary("#" + pad(index + 1), state, challengeLink());
+  try {
+    await navigator.clipboard.writeText(result);
+    el("notice").textContent = "Copied! Your result and challenge link are ready to share.";
+  } catch {
+    el("notice").textContent = result;
+  }
+}
+
+function saveCard() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 630;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#201b35";
+  ctx.fillRect(0, 0, 1200, 630);
+  ctx.fillStyle = "#423a61";
+  for (let x = 20; x < 1200; x += 30) for (let y = 20; y < 630; y += 30) ctx.fillRect(x, y, 3, 3);
+  ctx.fillStyle = "#d6ff67";
+  ctx.font = "bold 36px monospace";
+  ctx.fillText("PATCH ARCADE   /   #" + pad(index + 1) + "   /   " + el("lang").textContent, 78, 100);
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 94px sans-serif";
+  ctx.fillText(state.won ? "Bug caught!" : "Bug escaped!", 72, 246);
+  ctx.drawImage(document.querySelector(".scene .bug"), 802, 165, 300, 253);
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = i >= state.guesses.length ? "#50486d" :
+      state.won && i === state.guesses.length - 1 ? "#d6ff67" : "#ff607e";
+    ctx.fillRect(80 + i * 102, 310, 80, 80);
+  }
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 46px monospace";
+  ctx.fillText((state.won ? state.guesses.length : "X") + "/3", 420, 367);
+  ctx.font = "bold 38px sans-serif";
+  ctx.fillText("Can you spot the broken line?", 78, 498);
+  ctx.fillStyle = "#d6ff67";
+  ctx.font = "30px monospace";
+  ctx.fillText(challengeLink().replace(/^https?:\/\//, ""), 78, 555, 1040);
+  const download = document.createElement("a");
+  download.download = "patch-arcade-" + pad(index + 1) + ".png";
+  download.href = canvas.toDataURL("image/png");
+  download.click();
+}
+
+el("help").onclick = () => rules.showModal();
+el("share").onclick = copyResult;
+el("save").onclick = saveCard;
+el("daily").onclick = () => switchTo(daily, true);
+el("next").onclick = () => switchTo((index + 1) % puzzles.length, false);
+el("practice").onclick = () => switchTo((index + 1 + Math.floor(Math.random() * (puzzles.length - 1))) % puzzles.length, false);
+document.addEventListener("keydown", event => {
+  if (puzzle && !rules.open && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat && /^[1-9]$/.test(event.key)) choose(Number(event.key));
+});
+
+function init(data) {
+  puzzles = data;
+  daily = Arcade.dailyIndex(today, puzzles.length);
+  const id = Number(new URLSearchParams(location.search).get("p")) - 1;
+  const shared = Number.isInteger(id) && id >= 0 && id < puzzles.length;
+  openPuzzle(shared ? id : daily, !shared || id === daily);
+}
+
+if (typeof bundledPuzzles !== "undefined") init(bundledPuzzles);
+else fetch("puzzles.json").then(res => res.json()).then(init).catch(() => {
+  el("title").textContent = "Couldn’t load the puzzles";
+  el("goal").textContent = "Refresh to retry, or download the offline edition from GitHub Releases.";
+  el("practice").hidden = true;
+  el("game").setAttribute("aria-busy", "false");
+});

@@ -1,0 +1,53 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { round, streak, summary, dailyIndex, dayNumber } = require("../engine");
+const puzzles = require("../puzzles.json");
+
+test("every puzzle has a valid target and one-line patch", () => {
+  assert.ok(puzzles.length > 1);
+  assert.equal(new Set(puzzles.map(p => p.file)).size, puzzles.length);
+  for (const p of puzzles) {
+    assert.match(p.file, /^[a-z0-9_-]+\.(js|py|sql)$/);
+    for (const field of [p.title, p.goal, p.why, p.fix]) assert.ok(field.trim(), p.file);
+    assert.ok(p.code.length >= 3 && p.code.length <= 9, p.file);
+    assert.ok(p.code.filter(s => s.trim()).length >= 3, p.file);
+    for (const line of [...p.code, p.fix]) {
+      assert.doesNotMatch(line, /[\r\n\t]/, p.file);
+      assert.ok(line.length <= 56, p.file);
+    }
+    assert.ok(Number.isInteger(p.line) && p.code[p.line - 1]?.trim(), p.file);
+    assert.notEqual(p.code[p.line - 1], p.fix, p.file);
+    assert.equal(round([p.line], p).won, true);
+  }
+});
+
+test("ignore duplicates, blanks and invalid guesses", () => {
+  const p = { code: ["a", "b", "c", "", "d"], line: 3 };
+  const s = round([0, 1, 1, 4, 10, -1, "2", null], p);
+  assert.deepEqual(s, { guesses: [1], lives: 2, won: false, done: false });
+  assert.deepEqual(round([1, 2, 3, 5], p), { guesses: [1, 2, 3], lives: 1, won: true, done: true });
+  assert.deepEqual(round([1, 2, 5, 3], p), { guesses: [1, 2, 5], lives: 0, won: false, done: true });
+});
+
+test("UTC boundary, rollover and days before launch", () => {
+  assert.equal(dayNumber(Date.parse("2026-12-17T23:59:59Z")), 0);
+  assert.equal(dayNumber(Date.parse("2026-12-18T00:00:00Z")), 1);
+  assert.equal(dailyIndex(-1, 30), 29);
+  assert.equal(dailyIndex(30, 30), 0);
+});
+
+test("streak survives until a full day is missed", () => {
+  const wins = new Set([1, 3, 4]);
+  assert.equal(streak(4, wins), 2);
+  assert.equal(streak(5, wins), 2);
+  assert.equal(streak(6, wins), 0);
+});
+
+test("share the challenge without leaking the answer", () => {
+  const p = puzzles[0];
+  const message = summary("#001", round([2, p.line], p), "https://example.org/?p=1");
+  assert.equal(message, "Patch Arcade #001  2/3\n🟥🟩\nCan you spot the bug?\nhttps://example.org/?p=1");
+  assert.ok(!message.includes(p.fix));
+  assert.match(summary("#001", round([1, 2, 4], p), "url"), /X\/3\n🟥🟥🟥/);
+});

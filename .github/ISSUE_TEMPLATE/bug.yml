@@ -1,0 +1,15 @@
+name: Report a problem
+description: Tell us about a broken interaction or an ambiguous puzzle.
+labels: ["bug"]
+body:
+  - type: input
+    attributes:
+      label: Puzzle number and browser
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Include steps to reproduce, the expected outcome and what you saw. Omit private data.
+    validations:
+      required: true

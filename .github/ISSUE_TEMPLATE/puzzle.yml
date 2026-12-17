@@ -1,0 +1,33 @@
+name: Suggest a puzzle
+description: Propose a small, reproducible bug in Python, JavaScript or SQL.
+title: "[Puzzle] "
+labels: ["puzzle"]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options: [Python, JavaScript, SQL]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What should the program do, and what goes wrong?
+      placeholder: Include a tiny input and the expected and actual results.
+    validations:
+      required: true
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Original example
+      description: Use up to nine lines. Leave out personal information.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: patch
+    attributes:
+      label: Which one-line fix did you test?
+    validations:
+      required: true
