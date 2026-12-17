@@ -464,5 +464,19 @@
     "line": 4,
     "fix": "  AND m.result = 'win'",
     "why": "Mia's joined row has NULL match columns, so the WHERE test is not true and drops her. Moving it into the join keeps her with 0 wins."
+  },
+  {
+    "file": "extra_bytes.py",
+    "title": "The 154 extra bytes",
+    "goal": "A 154-line file grew by 154 bytes. Each letter here should have one line feed (LF) after it. The counts should be 4 4, but we get 4 6.",
+    "code": [
+      "from io import StringIO",
+      "out = StringIO(newline=\"\\r\\n\")",
+      "count = out.write(\"A\\nB\\n\")",
+      "print(count, len(out.getvalue().encode()))"
+    ],
+    "line": 2,
+    "fix": "out = StringIO(newline=\"\\n\")",
+    "why": "The call to write() counts four input characters. The stream expands each \\n to \\r\\n, so the UTF-8 output takes six bytes. Keeping each \\n as a single byte gives four."
   }
 ]
