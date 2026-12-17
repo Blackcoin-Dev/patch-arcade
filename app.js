@@ -202,7 +202,10 @@ el("daily").onclick = () => switchTo(daily, true);
 el("next").onclick = () => switchTo((index + 1) % puzzles.length, false);
 el("practice").onclick = () => switchTo((index + 1 + Math.floor(Math.random() * (puzzles.length - 1))) % puzzles.length, false);
 document.addEventListener("keydown", event => {
-  if (puzzle && !document.querySelector("dialog[open]") && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat && /^[1-9]$/.test(event.key)) choose(Number(event.key));
+  if (!puzzle) return;
+  const action = Arcade.shortcut(event, { dailyMode, dialogOpen: !!document.querySelector("dialog[open]") });
+  if (action?.line) choose(action.line);
+  else if (action?.daily) el("daily").click();
 });
 
 function init(data) {

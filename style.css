@@ -17,6 +17,7 @@ a { text-underline-offset:3px }
 .links { gap:28px }
 .plain,.button { gap:8px; font-size:14px; font-weight:700; text-decoration:none }
 .plain:hover,a:not(.button):hover { color:var(--accent) }
+.plain kbd { font:700 11px/1 var(--mono); padding:2px 5px; border:1.5px solid currentColor; border-radius:4px }
 .question { width:19px; line-height:15px; border:2px solid; border-radius:50%; font-size:13px }
 .button { justify-content:center; border:2px solid var(--ink); background:white; border-radius:8px; padding:9px 16px; box-shadow:3px 3px var(--ink); transition:.12s }
 .button:hover { transform:translate(-1px,-1px); box-shadow:4px 4px var(--ink) }

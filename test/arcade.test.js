@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { round, streak, summary, dailyIndex, dayNumber } = require("../engine");
+const { round, streak, summary, dailyIndex, dayNumber, shortcut } = require("../engine");
 const puzzles = require("../puzzles.json");
 
 test("every puzzle has a valid target and one-line patch", () => {
@@ -50,4 +50,26 @@ test("share the challenge without leaking the answer", () => {
   assert.equal(message, "Patch Arcade #001  2/3\n🟥🟩\nCan you spot the bug?\nhttps://example.org/?p=1");
   assert.ok(!message.includes(p.fix));
   assert.match(summary("#001", round([1, 2, 4], p), "url"), /X\/3\n🟥🟥🟥/);
+});
+
+test("D returns from practice to the daily puzzle; number keys still pick lines", () => {
+  const practice = { dailyMode: false, dialogOpen: false };
+  const daily = { dailyMode: true, dialogOpen: false };
+  const key = (key, extra = {}) => ({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, repeat: false, ...extra });
+  assert.deepEqual(shortcut(key("d"), practice), { daily: true });
+  assert.deepEqual(shortcut(key("D"), practice), { daily: true }, "Caps Lock");
+  assert.equal(shortcut(key("d"), daily), null, "does nothing during the daily puzzle");
+  for (const mod of ["ctrlKey", "metaKey", "altKey", "shiftKey", "repeat"]) {
+    assert.equal(shortcut(key("d", { [mod]: true }), practice), null, mod);
+  }
+  assert.equal(shortcut(key("d"), { dailyMode: false, dialogOpen: true }), null, "help dialog open");
+  for (const state of [practice, daily]) {
+    for (let n = 1; n <= 9; n++) assert.deepEqual(shortcut(key(String(n)), state), { line: n });
+    assert.deepEqual(shortcut(key("3", { shiftKey: true }), state), { line: 3 }, "number keys unchanged");
+    assert.equal(shortcut(key("3", { ctrlKey: true }), state), null);
+    assert.equal(shortcut(key("3", { repeat: true }), state), null);
+    assert.equal(shortcut(key("0"), state), null);
+    assert.equal(shortcut(key("x"), state), null);
+  }
+  assert.equal(shortcut(key("2"), { dailyMode: true, dialogOpen: true }), null);
 });
