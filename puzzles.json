@@ -448,5 +448,21 @@
     "line": 4,
     "fix": "  AND starts < '2026-02-01';",
     "why": "A timestamp on January 31 sorts after the bare date. An exclusive upper bound at February 1 covers the entire month."
+  },
+  {
+    "file": "leaderboard.sql",
+    "title": "The missing rookie",
+    "goal": "Rank every player by wins. Mia has played no matches yet and should appear with 0, but she vanishes.",
+    "code": [
+      "SELECT p.name, COUNT(m.id) AS wins",
+      "FROM players p",
+      "LEFT JOIN matches m ON m.player = p.id",
+      "WHERE m.result = 'win'",
+      "GROUP BY p.id",
+      "ORDER BY wins DESC;"
+    ],
+    "line": 4,
+    "fix": "  AND m.result = 'win'",
+    "why": "Mia's joined row has NULL match columns, so the WHERE test is not true and drops her. Moving it into the join keeps her with 0 wins."
   }
 ]
