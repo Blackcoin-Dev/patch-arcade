@@ -36,6 +36,16 @@ const Arcade = (() => {
     return "Patch Arcade " + label + "  " + (state.won ? state.guesses.length : "X") +
       "/3\n" + squares.join("") + "\nCan you spot the bug?\n" + url;
   }
-  return { dayNumber, dailyIndex, round, streak, summary };
+  // Keyboard shortcuts: 1-9 picks a line, D returns from practice to the daily
+  // puzzle. Ignored with Ctrl, Alt or Meta, on key repeat and while a dialog is
+  // open; D is also ignored with Shift and during the daily puzzle.
+  function shortcut(event, { dailyMode, dialogOpen }) {
+    if (dialogOpen || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return null;
+    if (/^[1-9]$/.test(event.key)) return { line: Number(event.key) };
+    if (!dailyMode && !event.shiftKey && event.key.toLowerCase() === "d") return { daily: true };
+    return null;
+  }
+
+  return { dayNumber, dailyIndex, round, streak, summary, shortcut };
 })();
 if (typeof module !== "undefined") module.exports = Arcade;
