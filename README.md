@@ -10,7 +10,7 @@ That’s [puzzle #001](https://patcharcade.github.io/patch-arcade/?p=1). Each ro
 
 ## Play with a friend
 
-Send a challenge to someone who knows [JavaScript](https://patcharcade.github.io/patch-arcade/?p=2), [SQL](https://patcharcade.github.io/patch-arcade/?p=3) or [Python](https://patcharcade.github.io/patch-arcade/?p=4). After a round, **Copy result** gives you an answer-free link to the exact puzzle. **Save card** downloads a PNG. Try to beat each other’s score.
+Send a challenge to someone who knows [JavaScript](https://patcharcade.github.io/patch-arcade/?p=2), [SQL](https://patcharcade.github.io/patch-arcade/?p=3) or [Python](https://patcharcade.github.io/patch-arcade/?p=4). After a round, **Copy result** gives you an answer-free link to the exact puzzle. Open **Scorecard** to preview and save a PNG. Try to beat each other’s score.
 
 The daily puzzle changes at midnight UTC and cycles through the collection. Practice mode leaves your daily streak alone. Progress lives in your browser. The game has no accounts, ads, analytics or runtime dependencies. Snippets are rendered as text.
 

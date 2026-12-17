@@ -48,7 +48,7 @@
 <div id="result" hidden>
 <div class="patch"><strong>+</strong><code id="fix"></code></div>
 <p id="why"></p>
-<div class="actions"><button class="button primary" id="share">Copy result</button><button class="button" id="save">Save card ↓</button><button class="plain" id="next">Next puzzle →</button></div>
+<div class="actions"><button class="button primary" id="share">Copy result</button><button class="button" id="save">Scorecard</button><button class="plain" id="next">Next puzzle →</button></div>
 <div id="notice" role="status"></div>
 </div>
 </section>
@@ -64,6 +64,13 @@
 <ol><li>Read what the program should do. Choose the one line that breaks it. You can also press its number key.</li><li>Each wrong guess costs a heart. After three misses or a correct guess, see the patch and why it works.</li><li>Solve the daily puzzle to build your streak. Everyone gets the same puzzle at midnight UTC. Practice whenever you like.</li></ol>
 <p>Progress stays in this browser. A shared result hides the answer. Code snippets are displayed as text and never executed.</p>
 <form method="dialog"><button class="button primary">Got it</button></form>
+</dialog>
+<dialog id="card" aria-labelledby="card-title">
+<form method="dialog"><button class="plain close" aria-label="Close scorecard">✕</button></form>
+<h2 id="card-title">Your scorecard</h2>
+<img id="preview" alt="Patch Arcade scorecard">
+<a class="button primary" id="download" download>Download PNG ↓</a>
+<p>On a phone, you can also press and hold the image to save it.</p>
 </dialog>
 <noscript>Turn on JavaScript to play Patch Arcade.</noscript>
 </body></html>

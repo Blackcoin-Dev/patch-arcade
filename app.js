@@ -187,10 +187,12 @@ function saveCard() {
   ctx.fillStyle = "#d6ff67";
   ctx.font = "30px monospace";
   ctx.fillText(challengeLink().replace(/^https?:\/\//, ""), 78, 555, 1040);
-  const download = document.createElement("a");
+  const download = el("download");
   download.download = "patch-arcade-" + pad(index + 1) + ".png";
-  download.href = canvas.toDataURL("image/png");
-  download.click();
+  el("preview").alt = "Patch Arcade #" + pad(index + 1) + ". " +
+    (state.won ? "Solved in " + state.guesses.length + " of 3 tries." : "Out of tries.");
+  el("preview").src = download.href = canvas.toDataURL("image/png");
+  el("card").showModal();
 }
 
 el("help").onclick = () => rules.showModal();
@@ -200,7 +202,7 @@ el("daily").onclick = () => switchTo(daily, true);
 el("next").onclick = () => switchTo((index + 1) % puzzles.length, false);
 el("practice").onclick = () => switchTo((index + 1 + Math.floor(Math.random() * (puzzles.length - 1))) % puzzles.length, false);
 document.addEventListener("keydown", event => {
-  if (puzzle && !rules.open && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat && /^[1-9]$/.test(event.key)) choose(Number(event.key));
+  if (puzzle && !document.querySelector("dialog[open]") && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat && /^[1-9]$/.test(event.key)) choose(Number(event.key));
 });
 
 function init(data) {
